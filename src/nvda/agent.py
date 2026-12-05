@@ -96,11 +96,29 @@ class Agent:
                 M.VALIDATION_FAILURES.inc(len(rep.invalid))
             self.emit("VALIDATE", "DATASET_LOADED", {"path": str(self.s.dataset_path), **rep.summary()}, central=False)
         if self.registry.current_pointer() is None and len(self.bars) > 0:
+            self._wait_for_mlflow(90)
             self._train_sync({"type": "initial", "reason": "no promoted model at startup"}, event_id=None)
         self._refresh_model_status()
         self.ready = True
         M.READY.set(1)
         self.status["state"] = "OFFLINE_IDLE" if not self.s.replay else "LISTENING"
+
+    def _wait_for_mlflow(self, seconds: float) -> bool:
+        """Best effort so the initial run is recorded; training never depends on MLflow being up."""
+        uri = self.s.mlflow_tracking_uri
+        if not uri.startswith("http"):
+            return False
+        import httpx
+        end = time.time() + seconds
+        while time.time() < end:
+            try:
+                if httpx.get(uri.rstrip("/") + "/health", timeout=3).status_code == 200:
+                    return True
+            except httpx.HTTPError:
+                pass
+            time.sleep(3)
+        self.emit("ERROR", "MLFLOW_UNAVAILABLE_AT_BOOT", {"uri": uri, "waited_s": seconds}, central=False)
+        return False
 
     def _refresh_model_status(self) -> Serving:
         sv = self.registry.serving()
