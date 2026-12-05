@@ -15,6 +15,7 @@ import pandas as pd
 
 FIELDS = ("date", "open", "high", "low", "close", "volume")
 PRICE_FIELDS = ("open", "high", "low", "close")
+MAX_CALENDAR_GAP_DAYS = 5  # longer gap between consecutive valid sessions => possible missing data (warning)
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -112,6 +113,20 @@ class ValidationReport:
     conflicting_dates: list[str] = field(default_factory=list)
     out_of_order: bool = False
     n_received: int = 0
+    calendar_gaps: list[dict] = field(default_factory=list)  # warning only: possible missing sessions
+
+    def reason_counts(self) -> dict[str, int]:
+        out: dict[str, int] = {}
+        for i in self.invalid:
+            for r in i["reasons"]:
+                out[r] = out.get(r, 0) + 1
+        if self.duplicate_dates:
+            out["identical_duplicate_date"] = len(self.duplicate_dates)
+        if self.out_of_order:
+            out["out_of_order"] = 1
+        if self.calendar_gaps:
+            out["calendar_gap"] = len(self.calendar_gaps)
+        return out
 
     @property
     def invalid_dates(self) -> set[str]:
@@ -130,6 +145,8 @@ class ValidationReport:
             "duplicate_dates": self.duplicate_dates[:20],
             "conflicting_dates": self.conflicting_dates[:20],
             "out_of_order": self.out_of_order,
+            "calendar_gaps": self.calendar_gaps[:20],
+            "reason_counts": self.reason_counts(),
         }
 
 
@@ -166,6 +183,11 @@ def validate_snapshot(bars: Any, as_of: str | None = None) -> ValidationReport:
     # A date that is invalid anywhere in the snapshot is not trusted from this snapshot.
     bad = rep.invalid_dates
     rep.valid = sorted((b for b in rep.valid if b["date"] not in bad), key=lambda b: b["date"])
+    # Missing sessions: weekends/holidays give gaps of at most 4 calendar days (2013-2018 max = 4).
+    for a, b in zip(rep.valid, rep.valid[1:]):
+        gap = (_date.fromisoformat(b["date"]) - _date.fromisoformat(a["date"])).days
+        if gap > MAX_CALENDAR_GAP_DAYS:
+            rep.calendar_gaps.append({"from": a["date"], "to": b["date"], "days": gap})
     return rep
 
 
