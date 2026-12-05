@@ -67,3 +67,8 @@ Prometheus/Grafana/Alertmanager→Slack. Packaged with Docker Compose, CI on Git
 - **~11:25** Agent, API, mock instructor API, 48 tests passing; Compose stack + CI pushed.
 - **~11:45** MLflow lineage recorded: initial run on DVC v1, subsequent run on DVC v2 (both gated + promoted);
   fixed an MLflow/Windows console-encoding crash found while doing it (DECISIONS §8).
+- **~12:50** Instructor asked for a paste-the-URL page and visible drift/retraining: added the web console,
+  `/connect`, `/lifecycle`, `/retrain`.
+- **~13:10** Compose stack up (Docker install + slow image pulls cost ~1 h). `make train`/`make test` inside the
+  deployment pass; Compose rehearsal via the console found one deadline miss under disk contention → fixed.
+- **~13:25** Deployment volume reset to a clean offline state for the real replay; manifest recorded.
