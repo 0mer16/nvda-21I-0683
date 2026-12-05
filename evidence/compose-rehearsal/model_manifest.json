@@ -1,0 +1,75 @@
+{
+  "generated_at": "2026-12-05T08:24:08.518Z",
+  "roll_no": "21I-0683",
+  "model_version": "nvda-v3",
+  "model_kind": "logit_shrunk",
+  "model_path": "/evidence/models/nvda-v3/model.joblib",
+  "model_sha256": "16f5fe0e1fff8c8b98ca144f19fb4fabb5ea6ba72d8fe42c333cbe358a4bf55b",
+  "trained_through": "2018-02-14",
+  "promoted_at": "2026-12-05T08:19:38.768Z",
+  "previous": {
+    "version": "nvda-v2",
+    "sha256": "1ce510a987d1c6b24c08b3e0c36fb033b10b1cbf3b2b5b8098971744869de898"
+  },
+  "mlflow_run_id": "ab07f2cdbf6e406bb2eef845c967ad24",
+  "mlflow_tracking_uri": "http://mlflow:5000",
+  "validation_metrics": {
+    "n": 60,
+    "brier": 0.24588555258254557,
+    "log_loss": 0.6850124910916837,
+    "accuracy": 0.5666666666666667,
+    "up_rate": 0.5666666666666667,
+    "mean_p": 0.570969309240264,
+    "calibration_gap": 0.0043026425735973595,
+    "balanced_accuracy": 0.5,
+    "baseline_brier": 0.2494166666666667,
+    "brier_skill_vs_baseline": 0.01415749048094006
+  },
+  "walk_forward": {
+    "n": 399,
+    "brier": 0.24722417906567737,
+    "log_loss": 0.6876545551774542,
+    "accuracy": 0.5639097744360902,
+    "up_rate": 0.5639097744360902,
+    "mean_p": 0.5625682842862791,
+    "calibration_gap": 0.0013414901498111087,
+    "balanced_accuracy": 0.5006513409961686,
+    "baseline_brier": 0.25128098022834866,
+    "brier_skill_vs_baseline": 0.016144481603759697
+  },
+  "gate": {
+    "probabilities_finite_in_range": {
+      "value": true,
+      "pass": true
+    },
+    "brier_vs_baseline": {
+      "candidate": 0.24588555258254557,
+      "baseline": 0.2494166666666667,
+      "tolerance": 0.005,
+      "pass": true
+    },
+    "calibration_gap": {
+      "value": 0.0043026425735973595,
+      "max": 0.1,
+      "pass": true
+    },
+    "brier_vs_incumbent": {
+      "pass": true,
+      "comparable": false,
+      "n_unseen": 4,
+      "note": "incumbent saw the holdout; baseline comparison governs"
+    }
+  },
+  "training_data": {
+    "training_data_sha256": "b044e68be4d4dc969f56518c87cfa785f27e4f4543fd455cde2692933be39599",
+    "rows": 1264,
+    "first_date": "2013-02-08",
+    "last_date": "2018-02-14"
+  },
+  "dataset": {
+    "path": "/data/nvda.csv",
+    "sha256": "7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48",
+    "dvc_md5": "42b763422347afac23e5491c4f9b03a7",
+    "dvc_file": "data/nvda.csv.dvc"
+  }
+}
