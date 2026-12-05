@@ -57,3 +57,11 @@ Prometheus/Grafana/Alertmanager→Slack. Packaged with Docker Compose, CI on Git
 ## Evolution
 
 (appended as the build proceeds)
+
+- **~10:50** Docker Desktop install on the laptop was broken (registered but folder missing); winget download stalled
+  at 0 bytes on the lab network → installed manually; code + tests developed in a venv meanwhile, CI builds the image.
+- **~11:00** Supplied CSV confirmed as multi-ticker dump → extraction script + DVC v1 (≤2017-08-31) / v2 (full).
+- **~11:10** Drift thresholds calibrated on history; added 5-bar fast detectors because 20-bar windows react
+  too slowly for a possibly short replay.
+- **~11:15** Instructor note on missing values: added per-reason data-quality metric and missing-session warnings.
+- **~11:25** Agent, API, mock instructor API, 48 tests passing; Compose stack + CI pushed.

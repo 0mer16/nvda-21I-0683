@@ -1,0 +1,15 @@
+{
+  "roll_no": "21I-0683",
+  "repo_url": "https://github.com/0mer16/nvda-21I-0683",
+  "challenge_path": "challenge.md",
+  "plan_path": "PLAN.md",
+  "compose_path": "compose.yaml",
+  "test_command": "make test  (docker compose exec app python -m pytest -q)",
+  "train_command": "make train  (docker compose exec app python -m nvda.cli train)",
+  "evidence_path": "evidence/",
+  "prompt_log_path": "prompts.jsonl",
+  "model_manifest_path": "evidence/model_manifest.json",
+  "ci_workflow_path": ".github/workflows/ci.yml",
+  "runtime_evidence_volume": "nvda_evidence (mounted at /evidence)",
+  "image": "ghcr.io/0mer16/nvda-21i-0683"
+}
