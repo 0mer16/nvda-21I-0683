@@ -4,8 +4,12 @@ import json
 import shutil
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 REHEARSAL = ROOT / "evidence" / "rehearsal"
+# The image excludes evidence/ (.dockerignore); these run from a repo checkout (local, CI test job).
+pytestmark = pytest.mark.skipif(not REHEARSAL.exists(), reason="evidence/rehearsal not present in this build")
 spec = importlib.util.spec_from_file_location("verify_evidence", ROOT / "scripts" / "verify_evidence.py")
 verify = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(verify)
