@@ -10,3 +10,5 @@ mlflow.db
 *.egg-info/
 .coverage
 /data/raw/
+/runtime-mlflow/
+/runtime-lineage/

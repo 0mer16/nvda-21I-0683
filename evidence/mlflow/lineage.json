@@ -1,0 +1,54 @@
+[
+  {
+    "dvc_tag": "data-v1",
+    "dvc_md5": "567e4acd32f97502f1f0a877662f15de",
+    "rows": 1150,
+    "last_date": "2017-08-31",
+    "outcome": "PROMOTED",
+    "version": "nvda-v1",
+    "mlflow_run_id": "33c282ca795e4ca9ba6a9f1d53642a81",
+    "holdout_brier": 0.2487327462802284,
+    "holdout_baseline_brier": 0.25286111111111115,
+    "serving_after": "nvda-v1",
+    "events": [
+      {
+        "action": "TRAIN",
+        "outcome": "COMPLETED"
+      },
+      {
+        "action": "QUALITY_CHECK",
+        "outcome": "PASS"
+      },
+      {
+        "action": "PROMOTE",
+        "outcome": "PROMOTED"
+      }
+    ]
+  },
+  {
+    "dvc_tag": "data-v2",
+    "dvc_md5": "42b763422347afac23e5491c4f9b03a7",
+    "rows": 1259,
+    "last_date": "2018-02-07",
+    "outcome": "PROMOTED",
+    "version": "nvda-v2",
+    "mlflow_run_id": "5dfc52d8aeab43eabbbb6c593e1ecdef",
+    "holdout_brier": 0.24483378438978765,
+    "holdout_baseline_brier": 0.2497546296296297,
+    "serving_after": "nvda-v2",
+    "events": [
+      {
+        "action": "TRAIN",
+        "outcome": "COMPLETED"
+      },
+      {
+        "action": "QUALITY_CHECK",
+        "outcome": "PASS"
+      },
+      {
+        "action": "PROMOTE",
+        "outcome": "PROMOTED"
+      }
+    ]
+  }
+]

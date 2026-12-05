@@ -38,21 +38,32 @@ def log_mlflow(uri: str, run_name: str, params: dict, metrics_: dict, tags: dict
     """Log a run; returns run_id or None. MLflow outages never block training or serving."""
     if not uri:
         return None
+    run_id = None
     try:
         import mlflow
+        from mlflow.tracking import MlflowClient
         mlflow.set_tracking_uri(uri)
-        mlflow.set_experiment("nvda-direction")
-        with mlflow.start_run(run_name=run_name) as run:
-            mlflow.log_params({k: str(v)[:500] for k, v in params.items()})
-            mlflow.log_metrics({k: float(v) for k, v in metrics_.items() if isinstance(v, (int, float)) and np.isfinite(v)})
-            mlflow.set_tags({k: str(v) for k, v in tags.items()})
-            for name, path in files.items():
-                if path and Path(path).exists():
-                    mlflow.log_artifact(str(path), artifact_path=name)
-            return run.info.run_id
+        exp = mlflow.set_experiment("nvda-direction")
+        # Explicit client calls (no fluent end_run): the fluent API prints an emoji on exit, which crashes on
+        # non-UTF-8 consoles and would lose the run id.
+        client = MlflowClient(uri)
+        run = client.create_run(exp.experiment_id, run_name=run_name)
+        run_id = run.info.run_id
+        for k, v in params.items():
+            client.log_param(run_id, k, str(v)[:500])
+        for k, v in metrics_.items():
+            if isinstance(v, (int, float)) and np.isfinite(v):
+                client.log_metric(run_id, k, float(v))
+        for k, v in tags.items():
+            client.set_tag(run_id, k, str(v))
+        for name, path in files.items():
+            if path and Path(path).exists():
+                client.log_artifact(run_id, str(path), artifact_path=name)
+        client.set_terminated(run_id, "FINISHED")
+        return run_id
     except Exception as exc:  # noqa: BLE001
-        print(f"[mlflow] logging failed: {exc}", flush=True)
-        return None
+        print(f"[mlflow] logging failed: {exc!r}", flush=True)
+        return run_id
 
 
 def set_mlflow_tags(uri: str, run_id: str | None, tags: dict) -> None:

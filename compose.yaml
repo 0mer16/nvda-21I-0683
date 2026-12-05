@@ -36,7 +36,7 @@ services:
       --backend-store-uri sqlite:////mlflow/mlflow.db
       --artifacts-destination /mlflow/artifacts --serve-artifacts
     ports:
-      - "5000:5000"
+      - "5050:5000"   # host 5050: port 5000 is reserved on some Windows hosts
     volumes:
       - mlflow:/mlflow
     restart: unless-stopped
