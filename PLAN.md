@@ -80,3 +80,5 @@ Prometheus/Grafana/Alertmanager→Slack. Packaged with Docker Compose, CI on Git
 - **~14:20** Evaluation happens later, so a laptop tunnel is too fragile: added a Render Blueprint (paid plan: no
   sleep, persistent disk at /evidence). The image now bakes in the DVC data-v2 CSV (md5-checked) so it trains a real
   model without the repo checkout; verified standalone (no MLflow, no mounts) → nvda-v1 promoted, tests pass.
+- **~14:35** Render service live at https://nvda-21i-0683.onrender.com: trained nvda-v1 on the baked-in data-v2,
+  passed the gate, promoted, persisted on the disk; idle until the replay is connected.

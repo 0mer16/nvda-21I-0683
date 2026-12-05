@@ -6,6 +6,20 @@ receipt, and retrains, gates and promotes a new model automatically when drift i
 
 Research signal only. It does not give investment advice, trade, or guarantee returns.
 
+## Evaluate it
+
+| | |
+|---|---|
+| Live service | **https://nvda-21i-0683.onrender.com** (Render, always on) : console at `/` (paste API URL, token, session ID → it starts listening); `/health`, `/ready`, `/prediction/latest`, `/agent/status`, `/lifecycle`, `/metrics` |
+| Other way in | `.env` with `DATA_MODE=replay`, `MARKET_API_URL`, `MARKET_API_TOKEN`, `SESSION_ID`, then `docker compose up -d` (or the same keys as Render env vars) |
+| Image | `ghcr.io/0mer16/nvda-21i-0683` (tags `latest`, `1.0.N`, commit SHA), built and pushed by GitHub Actions after tests pass |
+| Data versions | DVC `data-v1` (through 2017-08-31) and `data-v2` (full), Git tags of the same names, in-repo remote `dvc-storage/`; `evidence/data_snapshots.jsonl` |
+| Model lineage | MLflow runs per data version, gate metrics, promotions: `evidence/mlflow/`; serving model: `evidence/model_manifest.json` |
+| Drift → retrain → gate → promote, unattended | `evidence/rehearsal/` (drift detected on 8 of 13 checks → retrain → QUALITY_CHECK pass → `nvda-v2` promoted); recheck with `python scripts/verify_evidence.py evidence/rehearsal` |
+| Deployed-stack rehearsal | `evidence/compose-rehearsal/` (includes one honest deadline miss and its fix, DECISIONS §8) |
+| Alerts → Slack | `evidence/slack/`: a real `NvdaServiceDown` firing + resolved delivered via Alertmanager |
+| Decisions, plan, prompts | `DECISIONS.md`, `PLAN.md` (with evolution log), `prompts.jsonl`, `submission.json` |
+
 ## Quick start
 
 ```bash

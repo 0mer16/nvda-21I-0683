@@ -12,6 +12,6 @@
   "ci_workflow_path": ".github/workflows/ci.yml",
   "runtime_evidence_volume": "nvda_evidence (mounted at /evidence)",
   "image": "ghcr.io/0mer16/nvda-21i-0683",
-  "live_url": "https://correlation-roy-seeing-shannon.trycloudflare.com",
-  "live_url_note": "Compose stack on the student's machine behind a Cloudflare quick tunnel (compose profile 'public'); console at /, connect the replay there or via .env"
+  "live_url": "https://nvda-21i-0683.onrender.com",
+  "live_url_note": "Render web service from render.yaml (always on, persistent disk at /evidence). Console at / to paste the instructor API URL, token and session ID; or set DATA_MODE=replay, MARKET_API_URL, MARKET_API_TOKEN, SESSION_ID as env vars."
 }
