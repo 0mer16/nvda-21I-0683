@@ -101,6 +101,16 @@ services:
     restart: unless-stopped
     networks: [nvda]
 
+  # Public URL for the evaluator (opt-in: docker compose --profile public up -d tunnel). Cloudflare quick tunnel,
+  # no account; prints https://<random>.trycloudflare.com in its log. Only the app (console + API) is exposed.
+  tunnel:
+    profiles: [public]
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "--url", "http://app:8000"]
+    depends_on: [app]
+    restart: unless-stopped
+    networks: [nvda]
+
   # Development only: student-built mock of the instructor API (enable with --profile mock).
   mock-market:
     profiles: [mock]

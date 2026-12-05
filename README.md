@@ -69,6 +69,19 @@ Prometheus (scrape, rules) → Alertmanager → Slack          └─ Grafana da
 `SUBMITTED`, `AWAITING_NEXT_EVENT`, `CLOSED`, `FINISHING`, `FINISHED`, `BACKOFF`, `CONFIG_ERROR`,
 `SUBMIT_FAILED`, `BOOTSTRAP_ERROR`. `last_action` is the last agent action enum value written.
 
+
+### Public URL (evaluator access)
+
+The stack runs on the student's machine; to give the evaluator a live URL without an account or port forwarding:
+
+```
+docker compose --profile public up -d tunnel
+docker compose logs tunnel | grep -o "https://[a-z0-9-]*\.trycloudflare\.com"
+```
+
+That URL serves the console (`/`) and the API (`/health`, `/ready`, `/prediction/latest`, `/agent/status`, `/metrics`).
+It changes if the tunnel restarts. `docker compose stop tunnel` takes it offline.
+
 ## Model and evaluation (summary — see DECISIONS.md)
 
 L2 logistic regression (C=0.01) on 11 scale-free causal features, blended 50/50 with the 60-label causal base rate
