@@ -151,3 +151,10 @@ request). Without the cooldown a persistent regime would retrain on every event.
 - The registry cached a verified model in memory, so on-disk corruption did not trigger fallback until restart.
   Kept as intended behaviour; the test simulates a fresh process.
 - winget could not download Docker Desktop on the lab network (0-byte download), so it was installed manually.
+- MLflow's fluent and client `end_run`/`set_terminated` print an emoji; on a Windows cp1252 console this raised
+  `UnicodeEncodeError` inside our logging, and the error handler crashed on the same character. Training and
+  promotion were unaffected (the MLflow failure is isolated by design), but run ids were lost and three runs were
+  left RUNNING. Fixes: explicit `MlflowClient` calls that keep the run id, stdout/stderr reconfigured with
+  `errors="backslashreplace"` at package import, and the three aborted runs closed as FAILED with a reason tag.
+  Linux containers use UTF-8 and were not affected; this was found while recording the lineage runs on the host.
+- Host port 5000 refused binding (WinError 10013) on the lab laptop, so MLflow is published on host port 5050.

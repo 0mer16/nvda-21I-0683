@@ -11,7 +11,7 @@ Research signal only. It does not give investment advice, trade, or guarantee re
 ```bash
 cp .env.example .env            # set ROLL_NO; keep DATA_MODE=offline for development; add SLACK_WEBHOOK_URL
 dvc pull data/nvda.csv.dvc      # or: make data   (in-repo DVC remote, no credentials)
-docker compose up --build -d    # app :8000, MLflow :5000, Prometheus :9090, Alertmanager :9093, Grafana :3000
+docker compose up --build -d    # app :8000, MLflow :5050, Prometheus :9090, Alertmanager :9093, Grafana :3000
 curl localhost:8000/ready
 ```
 

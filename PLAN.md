@@ -65,3 +65,5 @@ Prometheus/Grafana/Alertmanager→Slack. Packaged with Docker Compose, CI on Git
   too slowly for a possibly short replay.
 - **~11:15** Instructor note on missing values: added per-reason data-quality metric and missing-session warnings.
 - **~11:25** Agent, API, mock instructor API, 48 tests passing; Compose stack + CI pushed.
+- **~11:45** MLflow lineage recorded: initial run on DVC v1, subsequent run on DVC v2 (both gated + promoted);
+  fixed an MLflow/Windows console-encoding crash found while doing it (DECISIONS §8).
