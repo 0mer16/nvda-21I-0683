@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-12-05T08:28:07.914Z",
+  "roll_no": "21I-0683",
+  "model_version": "nvda-v1",
+  "model_kind": "logit_shrunk",
+  "model_path": "/evidence/models/nvda-v1/model.joblib",
+  "model_sha256": "69630c6c3fab9b8a016b944e8eafeeb57c3bef9fb5431fa609796f5107a17dd9",
+  "trained_through": "2018-02-07",
+  "promoted_at": "2026-12-05T08:27:59.352Z",
+  "previous": null,
+  "mlflow_run_id": "02cd007f489d4db983105d7d76105a48",
+  "mlflow_tracking_uri": "http://mlflow:5000",
+  "validation_metrics": {
+    "n": 60,
+    "brier": 0.24483378438978765,
+    "log_loss": 0.682721734378321,
+    "accuracy": 0.5666666666666667,
+    "up_rate": 0.5666666666666667,
+    "mean_p": 0.5700038866817356,
+    "calibration_gap": 0.0033372200150689757,
+    "balanced_accuracy": 0.5,
+    "baseline_brier": 0.2497546296296297,
+    "brier_skill_vs_baseline": 0.019702718813017994
+  },
+  "walk_forward": {
+    "n": 399,
+    "brier": 0.2470369642790843,
+    "log_loss": 0.6872318689566175,
+    "accuracy": 0.5614035087719298,
+    "up_rate": 0.5639097744360902,
+    "mean_p": 0.562946888103297,
+    "calibration_gap": 0.0009628863327932891,
+    "balanced_accuracy": 0.4984291187739464,
+    "baseline_brier": 0.25131648565859094,
+    "brier_skill_vs_baseline": 0.017028414862207963
+  },
+  "gate": {
+    "probabilities_finite_in_range": {
+      "value": true,
+      "pass": true
+    },
+    "brier_vs_baseline": {
+      "candidate": 0.24483378438978765,
+      "baseline": 0.2497546296296297,
+      "tolerance": 0.005,
+      "pass": true
+    },
+    "calibration_gap": {
+      "value": 0.0033372200150689757,
+      "max": 0.1,
+      "pass": true
+    },
+    "brier_vs_incumbent": {
+      "pass": true,
+      "comparable": false
+    }
+  },
+  "training_data": {
+    "training_data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8",
+    "rows": 1259,
+    "first_date": "2013-02-08",
+    "last_date": "2018-02-07"
+  },
+  "dataset": {
+    "path": "/data/nvda.csv",
+    "sha256": "7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48",
+    "dvc_md5": "42b763422347afac23e5491c4f9b03a7",
+    "dvc_file": "data/nvda.csv.dvc"
+  }
+}
