@@ -9,7 +9,7 @@ Research signal only. It does not give investment advice, trade, or guarantee re
 ## Quick start
 
 ```bash
-cp .env.example .env            # set ROLL_NO; keep DATA_MODE=offline for development; add SLACK_WEBHOOK_URL
+cp .env.example .env            # set ROLL_NO; keep DATA_MODE=offline for development; add SLACK_BOT_TOKEN (+SLACK_CHANNEL) or SLACK_WEBHOOK_URL
 dvc pull data/nvda.csv.dvc      # or: make data   (in-repo DVC remote, no credentials)
 docker compose up --build -d    # app :8000, MLflow :5050, Prometheus :9090, Alertmanager :9093, Grafana :3000
 curl localhost:8000/ready
@@ -84,7 +84,8 @@ Additional metrics cover data-quality issues by reason, drift statistics against
 Brier vs the baseline, evidence delivery, deadline margin, session phase, serving-model info and readiness.
 
 Alerts in `monitoring/prometheus/alert_rules.yml` cover data quality, drift, submission failures, rejected
-candidates, service down and not-ready; they route to Slack via Alertmanager.
+candidates, service down and not-ready; they route to Slack via Alertmanager (bot token → `chat.postMessage`, or an incoming webhook;
+delivery evidence in `evidence/slack/`).
 
 ## Limitations
 

@@ -1,0 +1,29 @@
+[
+    {
+        "annotations": {
+            "summary": "NVDA service is not scrapeable"
+        },
+        "endsAt": "2026-12-05T08:52:49.520Z",
+        "fingerprint": "bd201795a4f321b8",
+        "receivers": [
+            {
+                "name": "slack"
+            }
+        ],
+        "startsAt": "2026-12-05T08:48:49.520Z",
+        "status": {
+            "inhibitedBy": [],
+            "mutedBy": [],
+            "silencedBy": [],
+            "state": "active"
+        },
+        "updatedAt": "2026-12-05T08:48:49.525Z",
+        "generatorURL": "http://2735b85d0886:9090/graph?g0.expr=up%7Bjob%3D%22nvda-app%22%7D+%3D%3D+0&g0.tab=1",
+        "labels": {
+            "alertname": "NvdaServiceDown",
+            "instance": "app:8000",
+            "job": "nvda-app",
+            "severity": "critical"
+        }
+    }
+]

@@ -59,19 +59,28 @@ services:
 
   alertmanager:
     image: prom/alertmanager:v0.28.1
-    # Alertmanager does not expand env vars in its config: the webhook is written to a tmpfs file at start
-    # and referenced via api_url_file, so the secret never lands in Git or in a mounted config.
+    # Alertmanager does not expand env vars in its config: the Slack secret is written to a file in /tmp at
+    # start and referenced via *_file, so it never lands in Git or in a mounted config.
+    # SLACK_BOT_TOKEN (xoxb-, scope chat:write, bot invited to SLACK_CHANNEL) wins; else SLACK_WEBHOOK_URL.
     entrypoint: ["/bin/sh", "-c"]
     command:
       - >
-        printf '%s' "$$SLACK_WEBHOOK_URL" > /tmp/slack_url &&
-        exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager
+        if [ -n "$$SLACK_BOT_TOKEN" ]; then
+          printf '%s' "$$SLACK_BOT_TOKEN" > /tmp/slack_token &&
+          sed "s|__SLACK_CHANNEL__|$$SLACK_CHANNEL|" /etc/alertmanager/alertmanager.bot.yml > /tmp/am.yml;
+        else
+          printf '%s' "$$SLACK_WEBHOOK_URL" > /tmp/slack_url && cp /etc/alertmanager/alertmanager.yml /tmp/am.yml;
+        fi &&
+        exec /bin/alertmanager --config.file=/tmp/am.yml --storage.path=/alertmanager
     environment:
       SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+      SLACK_BOT_TOKEN: ${SLACK_BOT_TOKEN:-}
+      SLACK_CHANNEL: ${SLACK_CHANNEL:-#all-nvda-alerts}
     ports:
       - "9093:9093"
     volumes:
       - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./monitoring/alertmanager/alertmanager.bot.yml:/etc/alertmanager/alertmanager.bot.yml:ro
       - alertmanager:/alertmanager
     restart: unless-stopped
     networks: [nvda]

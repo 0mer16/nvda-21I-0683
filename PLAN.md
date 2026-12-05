@@ -72,3 +72,5 @@ Prometheus/Grafana/Alertmanager→Slack. Packaged with Docker Compose, CI on Git
 - **~13:10** Compose stack up (Docker install + slow image pulls cost ~1 h). `make train`/`make test` inside the
   deployment pass; Compose rehearsal via the console found one deadline miss under disk contention → fixed.
 - **~13:25** Deployment volume reset to a clean offline state for the real replay; manifest recorded.
+- **~13:50** Slack: webhook channel picker failed on the new workspace → added a bot-token transport
+  (`chat.postMessage`); real `NvdaServiceDown` firing + resolved delivered to #all-nvda-alerts (evidence/slack/).

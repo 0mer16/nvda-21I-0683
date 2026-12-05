@@ -1,0 +1,24 @@
+route:
+  receiver: slack
+  group_by: [alertname]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 2h
+
+receivers:
+  - name: slack
+    slack_configs:
+      # Bot-token variant, used when SLACK_BOT_TOKEN is set (.env). Token written to tmpfs at start; never committed.
+      - api_url: https://slack.com/api/chat.postMessage
+        channel: '__SLACK_CHANNEL__'
+        http_config:
+          authorization:
+            type: Bearer
+            credentials_file: /tmp/slack_token
+        send_resolved: true
+        title: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }} ({{ .CommonLabels.severity }})'
+        text: >-
+          {{ range .Alerts }}*{{ .Annotations.summary }}*
+          {{ .Annotations.description }}
+          started: {{ .StartsAt }}
+          {{ end }}
