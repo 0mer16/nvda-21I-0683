@@ -158,3 +158,8 @@ request). Without the cooldown a persistent regime would retrain on every event.
   `errors="backslashreplace"` at package import, and the three aborted runs closed as FAILED with a reason tag.
   Linux containers use UTF-8 and were not affected; this was found while recording the lineage runs on the host.
 - Host port 5000 refused binding (WinError 10013) on the lab laptop, so MLflow is published on host port 5050.
+- Compose rehearsal (14 events, 10 s windows): evt-0002 took 10.2 s and was submitted 0.3 s after the deadline
+  (409, correctly not retried); the other 13 took 0.4–2 s. It coincided with Grafana/MLflow first-start
+  migrations (disk contention) and the evidence thread's first backlog flush, with one fsync per SQLite commit.
+  Fixes: evidence uploads pause while an event is being decided (checked per item), and SQLite uses WAL +
+  `synchronous=NORMAL` (still durable across process crashes). The live event window defaults to 90 s.

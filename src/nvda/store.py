@@ -21,6 +21,9 @@ class StateStore:
         self._lock = threading.RLock()
         self.conn = sqlite3.connect(str(path), check_same_thread=False, isolation_level=None)
         self.conn.execute("PRAGMA journal_mode=WAL")
+        # WAL + NORMAL: durable across process crashes/restarts; avoids an fsync per commit, which stretched
+        # one rehearsal event to 10 s under disk contention (see DECISIONS.md, debugging log).
+        self.conn.execute("PRAGMA synchronous=NORMAL")
         self.conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS predictions(

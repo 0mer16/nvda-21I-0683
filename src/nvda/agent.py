@@ -65,6 +65,7 @@ class Agent:
                        "drift_detected": bool(self.store.get("drift_detected", False)),
                        "last_receipt_id": self.store.get("last_receipt_id")}
         self.ready = False
+        self.processing = threading.Event()  # set while a live event is being decided/submitted
 
     # ------------------------------------------------------------------ evidence
     def emit(self, action: str, outcome: str, details: dict, event_id: str | None = None,
@@ -379,6 +380,13 @@ class Agent:
 
     # ------------------------------------------------------------------ event processing
     def process_event(self, sess: dict) -> dict | None:
+        self.processing.set()  # evidence uploads pause: predictions have the hard deadline
+        try:
+            return self._process_event(sess)
+        finally:
+            self.processing.clear()
+
+    def _process_event(self, sess: dict) -> dict | None:
         t0 = time.perf_counter()
         eid, as_of, target = sess.get("event_id"), sess.get("as_of"), sess.get("next_session")
         deadline = parse_utc(sess.get("deadline_utc"))
@@ -610,6 +618,8 @@ class Agent:
     def flush_evidence(self, max_items: int = 50) -> int:
         sent = 0
         for rid, payload, _attempts in self.store.pending_evidence(max_items):
+            if self.processing.is_set():
+                break  # a live event started: yield to the prediction deadline
             res = self.client.post("/v1/agent-events", payload)
             entry = {"timestamp_utc": utcnow(), "payload": payload, "http_status": res.http_status,
                      "receipt": res.receipt, "error": res.error}
@@ -634,7 +644,7 @@ class Agent:
                 if self.evidence_deadline and time.time() > self.evidence_deadline:
                     stop.wait(10)
                     continue
-                if self.s.replay and self.client is not None:
+                if self.s.replay and self.client is not None and not self.processing.is_set():
                     self.flush_evidence()
             except Exception as exc:  # noqa: BLE001
                 print(f"[evidence] {exc!r}", flush=True)
