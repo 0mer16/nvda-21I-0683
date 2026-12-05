@@ -2,6 +2,7 @@
 .venv
 .dvc/cache
 dvc-storage
+!dvc-storage/files/md5/42/b763422347afac23e5491c4f9b03a7
 evidence
 mlruns
 **/__pycache__

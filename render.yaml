@@ -1,0 +1,32 @@
+# Render Blueprint: always-on hosted deployment of the service (app container only).
+# Prometheus/Grafana/Alertmanager/MLflow run in the Compose stack; here the app trains, predicts and keeps its
+# evidence on a persistent disk. Replay credentials are entered in the console at / (or set below as secrets).
+services:
+  - type: web
+    name: nvda-21i-0683
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    numInstances: 1          # one agent loop + one SQLite idempotency store
+    disk:
+      name: evidence
+      mountPath: /evidence
+      sizeGB: 1
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: ROLL_NO
+        value: 21I-0683
+      - key: DATA_MODE
+        value: offline
+      - key: DATASET_PATH
+        value: /data/nvda.csv
+      - key: EVIDENCE_PATH
+        value: /evidence
+      - key: MARKET_API_URL
+        sync: false
+      - key: MARKET_API_TOKEN
+        sync: false
+      - key: SESSION_ID
+        sync: false

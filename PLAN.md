@@ -77,3 +77,6 @@ Prometheus/Grafana/Alertmanager→Slack. Packaged with Docker Compose, CI on Git
 - **~14:00** Live URL: Compose stack on the laptop behind a Cloudflare quick tunnel (profile `public`); recorded in
   submission.json. Render was considered and rejected: it runs only the app container (no Prometheus/Alertmanager/
   MLflow), its free disk is ephemeral (idempotency store + evidence lost on restart) and it sleeps when idle.
+- **~14:20** Evaluation happens later, so a laptop tunnel is too fragile: added a Render Blueprint (paid plan: no
+  sleep, persistent disk at /evidence). The image now bakes in the DVC data-v2 CSV (md5-checked) so it trains a real
+  model without the repo checkout; verified standalone (no MLflow, no mounts) → nvda-v1 promoted, tests pass.

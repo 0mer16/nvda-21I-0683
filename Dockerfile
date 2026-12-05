@@ -14,6 +14,11 @@ COPY tests ./tests
 COPY scripts ./scripts
 COPY pytest.ini ./
 
+# Development dataset baked in from the DVC store (data-v2, md5 checked) so the image is self-contained on hosts
+# without the repo checkout (e.g. Render). Compose still mounts ./data over /data read-only.
+COPY dvc-storage/files/md5/42/b763422347afac23e5491c4f9b03a7 /data/nvda.csv
+RUN echo "42b763422347afac23e5491c4f9b03a7  /data/nvda.csv" | md5sum -c -
+
 # Non-root runtime user; /evidence is the persistent named volume.
 RUN useradd -m -u 10001 app && mkdir -p /evidence && chown -R app /evidence /app
 USER app

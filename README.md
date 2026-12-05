@@ -70,6 +70,13 @@ Prometheus (scrape, rules) → Alertmanager → Slack          └─ Grafana da
 `SUBMIT_FAILED`, `BOOTSTRAP_ERROR`. `last_action` is the last agent action enum value written.
 
 
+### Hosted deployment (Render, always on)
+
+`render.yaml` is a Render Blueprint: Dashboard → New → Blueprint → this repo → Apply. It builds the same Dockerfile
+(the DVC data-v2 CSV is baked in and md5-checked), runs one always-on instance with a persistent disk at `/evidence`,
+health-checks `/health`, and leaves the replay credentials as secrets to fill in, or to paste in the console at `/`.
+Only the app runs there; Prometheus, Grafana, Alertmanager→Slack and MLflow are the Compose stack.
+
 ### Public URL (evaluator access)
 
 The stack runs on the student's machine; to give the evaluator a live URL without an account or port forwarding:
