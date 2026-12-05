@@ -28,3 +28,23 @@ RETRAIN_BLOCKED = Counter("nvda_retrain_blocked_total", "Retrain requests blocke
 READY = Gauge("nvda_ready", "1 if a model is loaded and the agent is ready")
 DQ_ISSUES = Counter("nvda_data_quality_issues_total", "Data-quality issues by reason (missing values, OHLC, ...)",
                     ["reason"])
+
+
+def init_series() -> None:
+    """Pre-create labelled series so dashboards/alerts have data before the first event."""
+    from . import policy
+    for s in ("PREDICTED", "ABSTAINED"):
+        PREDICTIONS.labels(status=s)
+    for o in ("promoted", "rejected", "failed"):
+        RETRAINS.labels(outcome=o)
+    for o in ("accepted", "retry", "rejected"):
+        EVIDENCE.labels(outcome=o)
+    DRIFT.set(0)
+    READY.set(0)
+    for name, v in (("ks_stat", policy.KS_STAT_THRESHOLD), ("vol_ratio_high", policy.VOL_RATIO_HIGH),
+                    ("volume_z", policy.VOLUME_Z_THRESHOLD), ("return_mean_z", policy.RETURN_MEAN_Z_THRESHOLD),
+                    ("fast_vol_ratio", policy.FAST_VOL_RATIO_HIGH), ("fast_volume_z", policy.FAST_VOLUME_Z_THRESHOLD)):
+        DRIFT_THRESHOLD.labels(name=name).set(v)
+
+
+init_series()
