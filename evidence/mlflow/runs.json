@@ -2,7 +2,7 @@
   {
     "run_id": "bc60fdfc221e493e9def0d7dd759ce19",
     "run_name": "nvda-v1",
-    "status": "RUNNING",
+    "status": "FAILED",
     "start_time": 1796452977809,
     "params": {
       "model_kind": "logit_shrunk",
@@ -49,7 +49,9 @@
       "trigger": "dvc_snapshot",
       "dvc_tag": "data-v1",
       "dvc_md5": "567e4acd32f97502f1f0a877662f15de",
-      "dataset_sha256": "d2028ab0fd1263b7ef7f612812f23a9bbd64f824a104576d2df813078edc51ef"
+      "dataset_sha256": "d2028ab0fd1263b7ef7f612812f23a9bbd64f824a104576d2df813078edc51ef",
+      "decision": "aborted_logging_crash",
+      "note": "Windows console could not encode MLflow emoji output; fixed in src/nvda/__init__.py; run never closed"
     },
     "artifacts": [
       "gate",
@@ -59,7 +61,7 @@
   {
     "run_id": "30f299e3e69d40ee8e1e2b4f44cc1346",
     "run_name": "nvda-v2",
-    "status": "RUNNING",
+    "status": "FAILED",
     "start_time": 1796452978604,
     "params": {
       "model_kind": "logit_shrunk",
@@ -106,7 +108,9 @@
       "trigger": "dvc_snapshot",
       "dvc_tag": "data-v2",
       "dvc_md5": "42b763422347afac23e5491c4f9b03a7",
-      "dataset_sha256": "7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48"
+      "dataset_sha256": "7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48",
+      "decision": "aborted_logging_crash",
+      "note": "Windows console could not encode MLflow emoji output; fixed in src/nvda/__init__.py; run never closed"
     },
     "artifacts": [
       "gate",
@@ -116,7 +120,7 @@
   {
     "run_id": "407a4c0134d14fef8f89e7a17a2c75cd",
     "run_name": "nvda-v1",
-    "status": "RUNNING",
+    "status": "FAILED",
     "start_time": 1796453000061,
     "params": {
       "model_kind": "logit_shrunk",
@@ -162,7 +166,9 @@
       "trigger": "dvc_snapshot",
       "dvc_tag": "data-v1",
       "dvc_md5": "567e4acd32f97502f1f0a877662f15de",
-      "dataset_sha256": "d2028ab0fd1263b7ef7f612812f23a9bbd64f824a104576d2df813078edc51ef"
+      "dataset_sha256": "d2028ab0fd1263b7ef7f612812f23a9bbd64f824a104576d2df813078edc51ef",
+      "decision": "aborted_logging_crash",
+      "note": "Windows console could not encode MLflow emoji output; fixed in src/nvda/__init__.py; run never closed"
     },
     "artifacts": [
       "gate",
