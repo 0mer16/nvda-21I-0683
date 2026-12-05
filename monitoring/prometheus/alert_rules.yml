@@ -1,0 +1,43 @@
+groups:
+  - name: nvda
+    rules:
+      - alert: NvdaDataQualityFailure
+        expr: increase(nvda_data_validation_failures_total[10m]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "NVDA snapshot failed data validation"
+          description: "{{ $value | printf \"%.0f\" }} validation failure(s) in the last 10m. Invalid rows are excluded; an invalid as_of bar causes an INVALID_DATA abstention."
+
+      - alert: NvdaDriftDetected
+        expr: nvda_drift_detected == 1
+        labels: {severity: warning}
+        annotations:
+          summary: "NVDA input/performance drift detected"
+          description: "Drift gauge is 1. Retraining is triggered automatically (see /agent/status and agent_events.jsonl)."
+
+      - alert: NvdaSubmissionFailures
+        expr: increase(nvda_submission_failures_total[10m]) > 2
+        labels: {severity: critical}
+        annotations:
+          summary: "NVDA prediction submissions failing"
+          description: "{{ $value | printf \"%.0f\" }} failed submission attempts in 10m."
+
+      - alert: NvdaModelCandidateRejected
+        expr: increase(nvda_model_retrains_total{outcome=~"rejected|failed"}[30m]) > 0
+        labels: {severity: info}
+        annotations:
+          summary: "Retrained NVDA candidate rejected or failed; incumbent still serving"
+
+      - alert: NvdaServiceDown
+        expr: up{job="nvda-app"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "NVDA service is not scrapeable"
+
+      - alert: NvdaNotReady
+        expr: nvda_ready == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "NVDA service has no ready model"

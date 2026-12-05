@@ -13,7 +13,11 @@ from nvda.data import bars_to_frame, load_csv_bars  # noqa: E402
 from nvda.market import MarketClient  # noqa: E402
 from nvda.mock_market import MockMarket, create_mock_app  # noqa: E402
 
-DATASET = ROOT / "data" / "nvda.csv"
+import os  # noqa: E402
+
+# Repo copy (dvc pull) on the host/CI; the mounted development CSV inside the container.
+DATASET = next((p for p in (ROOT / "data" / "nvda.csv", Path(os.environ.get("DATASET_PATH", "/data/nvda.csv")))
+                if p.exists()), ROOT / "data" / "nvda.csv")
 TOKEN = "test-token"
 
 
