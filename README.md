@@ -32,6 +32,7 @@ the gate end to end.
 |---|---|
 | `make test` (`docker compose exec app python -m pytest -q`) | Full test suite inside the deployment |
 | `make train` (`docker compose exec app python -m nvda.cli train`) | Train on currently visible data → gate → promote or reject |
+| `python scripts/verify_evidence.py <dir>` | Recompute data/model hashes, check contract, idempotence, promotions and per-event drift checks from archived evidence |
 | `make export` | Copy runtime evidence from the volume to `evidence/runtime/` |
 | `docker compose down` | Stop; named volumes (evidence, MLflow, Prometheus, Grafana) are kept |
 
