@@ -1,0 +1,7 @@
+{
+  "description": "60-label causal UP rate, clipped [0.05,0.95]",
+  "trained_through": null,
+  "version": "nvda-baserate-v1",
+  "sha256": "749ee6362f6da2c6738bb18ad29ff21235290d64111ed34a95938e4ac67b3474",
+  "kind": "base_rate"
+}

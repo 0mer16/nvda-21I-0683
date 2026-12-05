@@ -1,0 +1,26 @@
+{
+  "version": "nvda-v2",
+  "sha256": "d3280a2f25ed1f368b68f365aa03837e42a98564d817faa7e50ef1d00bf26beb",
+  "kind": "logit_shrunk",
+  "trained_through": "2018-02-14",
+  "path": "runtime\\models\\nvda-v2\\model.joblib",
+  "promoted_at": "2026-12-05T06:26:41.032Z",
+  "previous": {
+    "version": "nvda-v1",
+    "sha256": "53b327602c3993d3cd082639c9b8a59b0e95ff730aba3255d20ebca77744e248"
+  },
+  "reason": {
+    "trigger": {
+      "type": "drift",
+      "event_id": "evt-0005",
+      "input_triggers": [
+        "fast_volatility",
+        "fast_volume"
+      ],
+      "performance_detected": false,
+      "previous_trigger": null
+    },
+    "mlflow_run_id": null,
+    "holdout_brier": 0.24588555258254557
+  }
+}

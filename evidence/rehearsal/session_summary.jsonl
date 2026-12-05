@@ -1,0 +1,1 @@
+{"timestamp_utc": "2026-12-05T06:27:44.756Z", "session_id": "mock-01", "events": 12, "accepted": 12, "predicted": 11, "abstained": 1, "matured": 11, "accuracy": 0.6363636363636364, "brier": 0.22741401461981817, "baseline_brier": 0.23699494949494948, "coverage": 0.9166666666666666, "balanced_accuracy": 0.5}
