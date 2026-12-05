@@ -74,3 +74,6 @@ Prometheus/Grafana/Alertmanager→Slack. Packaged with Docker Compose, CI on Git
 - **~13:25** Deployment volume reset to a clean offline state for the real replay; manifest recorded.
 - **~13:50** Slack: webhook channel picker failed on the new workspace → added a bot-token transport
   (`chat.postMessage`); real `NvdaServiceDown` firing + resolved delivered to #all-nvda-alerts (evidence/slack/).
+- **~14:00** Live URL: Compose stack on the laptop behind a Cloudflare quick tunnel (profile `public`); recorded in
+  submission.json. Render was considered and rejected: it runs only the app container (no Prometheus/Alertmanager/
+  MLflow), its free disk is ephemeral (idempotency store + evidence lost on restart) and it sleeps when idle.

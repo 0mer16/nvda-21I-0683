@@ -11,5 +11,7 @@
   "model_manifest_path": "evidence/model_manifest.json",
   "ci_workflow_path": ".github/workflows/ci.yml",
   "runtime_evidence_volume": "nvda_evidence (mounted at /evidence)",
-  "image": "ghcr.io/0mer16/nvda-21i-0683"
+  "image": "ghcr.io/0mer16/nvda-21i-0683",
+  "live_url": "https://correlation-roy-seeing-shannon.trycloudflare.com",
+  "live_url_note": "Compose stack on the student's machine behind a Cloudflare quick tunnel (compose profile 'public'); console at /, connect the replay there or via .env"
 }
