@@ -1,0 +1,1 @@
+{"snapshot":"v1","path":"data/nvda.csv","rows":1150,"first":"2013-02-08","last":"2017-08-31","sha256":"d2028ab0fd1263b7ef7f612812f23a9bbd64f824a104576d2df813078edc51ef","dvc_md5":"567e4acd32f97502f1f0a877662f15de","source":"all_stocks_5yr.csv filtered Name==NVDA","source_sha256":"6aea253cd19de60b568143991aaf1fa482456565c389205658d236e595e716cf"}
