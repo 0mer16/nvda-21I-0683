@@ -5,8 +5,10 @@ Every decision is persisted to agent_events.jsonl and (replay only) queued for c
 """
 from __future__ import annotations
 
+import dataclasses
 import json
 import math
+import os
 import threading
 import time
 import traceback
@@ -46,8 +48,12 @@ class Agent:
         self.bars = BarStore(root / "state" / "valid_bars.json")
         self.snap_dir = root / "snapshots"
         self.client = client
-        if self.client is None and settings.replay:
-            self.client = MarketClient(settings.market_api_url, settings.market_api_token, settings.http_timeout)
+        self.client_factory = lambda url, token: MarketClient(url, token, self.s.http_timeout)
+        self.connection_source = "env" if settings.replay else None
+        if not settings.replay:
+            self._load_saved_connection()
+        if self.client is None and self.s.replay:
+            self.client = self.client_factory(self.s.market_api_url, self.s.market_api_token)
         self.trainer = ThreadPoolExecutor(max_workers=1, thread_name_prefix="trainer")
         self._train_future: Future | None = None
         self._lock = threading.RLock()
@@ -153,12 +159,110 @@ class Agent:
             self.status["state"] = "BOOTSTRAP_ERROR"
             self.emit("ERROR", "BOOTSTRAP_FAILED", {"error": repr(exc), "trace": traceback.format_exc()[-2000:]},
                       central=False)
-        if not self.s.replay:
-            return  # offline: serve API only, never contact the central API
-        threading.Thread(target=self._evidence_loop, args=(stop,), daemon=True, name="evidence").start()
+        evidence_started = False
         while not stop.is_set():
+            if not self.s.replay or self.client is None:
+                # Offline: serve the API only and never contact the central API. A connection configured on
+                # the web page (POST /connect) switches this loop to replay without a restart.
+                if self.ready:
+                    self.status["state"] = "OFFLINE_IDLE"
+                stop.wait(1.0)
+                continue
+            if not evidence_started:
+                threading.Thread(target=self._evidence_loop, args=(stop,), daemon=True, name="evidence").start()
+                evidence_started = True
             interval = self.tick()
             stop.wait(interval)
+
+    # ------------------------------------------------------------------ live connection (web page or env)
+    @property
+    def connection_file(self) -> Path:
+        return self.s.evidence_path / "state" / "connection.json"
+
+    def _load_saved_connection(self) -> None:
+        """A connection saved from the web page survives restarts (env DATA_MODE=replay takes precedence)."""
+        if self.connection_file.exists():
+            c = json.loads(self.connection_file.read_text("utf-8"))
+            self.s = dataclasses.replace(self.s, data_mode="replay", market_api_url=c["url"],
+                                         market_api_token=c["token"], session_id=c.get("session_id") or "")
+            self.connection_source = "web"
+
+    def configure_replay(self, url: str, token: str, session_id: str = "") -> dict:
+        """Validate instructor credentials against GET /v1/session, persist them, and start listening."""
+        url = (url or "").strip().rstrip("/")
+        if url.endswith("/v1"):
+            url = url[:-3]
+        token, session_id = (token or "").strip(), (session_id or "").strip()
+        if not url.startswith(("http://", "https://")):
+            raise ValueError("URL must start with http:// or https://")
+        if not token:
+            raise ValueError("token is required")
+        client = self.client_factory(url, token)
+        try:
+            sess = client.get_session()
+        except FatalError as exc:
+            raise ValueError(f"instructor API rejected the request (HTTP {exc.status}); check token/URL") from exc
+        except TransientError as exc:
+            raise ValueError(f"instructor API not reachable: {exc}") from exc
+        if not isinstance(sess, dict) or "phase" not in sess:
+            raise ValueError("URL did not return a session object; is it the base URL without /v1?")
+        if session_id and sess.get("session_id") and sess["session_id"] != session_id:
+            raise ValueError(f"session id mismatch: server reports {sess['session_id']!r}")
+        self.connection_file.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.connection_file.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"url": url, "token": token, "session_id": session_id or sess.get("session_id"),
+                                   "saved_at": utcnow()}), "utf-8")
+        try:
+            os.chmod(tmp, 0o600)
+        except OSError:  # pragma: no cover
+            pass
+        tmp.replace(self.connection_file)
+        with self._lock:
+            self.s = dataclasses.replace(self.s, data_mode="replay", market_api_url=url, market_api_token=token,
+                                         session_id=session_id or sess.get("session_id") or "")
+            self.client = client
+            self.connection_source = "web"
+        info = {"url": url, "session_id": sess.get("session_id"), "phase": sess.get("phase"),
+                "as_of": sess.get("as_of"), "event_id": sess.get("event_id"), "source": "web"}
+        self.emit("FETCH", "CONNECTED", info, central=False)
+        return info
+
+    def disconnect(self) -> None:
+        if self.connection_file.exists():
+            self.connection_file.unlink()
+        with self._lock:
+            self.s = dataclasses.replace(self.s, data_mode="offline", market_api_url="", market_api_token="",
+                                         session_id="")
+            self.client = None
+            self.connection_source = None
+        self.emit("FETCH", "DISCONNECTED", {"source": "web"}, central=False)
+
+    def connection_info(self) -> dict:
+        """Safe to expose: never includes the token."""
+        return {"mode": self.s.data_mode, "connected": bool(self.s.replay and self.client is not None),
+                "url": self.s.market_api_url or None, "session_id": self.s.session_id or None,
+                "source": self.connection_source, "token_set": bool(self.s.market_api_token)}
+
+    def lifecycle(self, n: int = 30) -> dict:
+        from . import policy as P
+        ev = self.log.tail("agent_events.jsonl", 2000)
+        life = [e for e in ev if e["action"] in ("RETRAIN_REQUESTED", "TRAIN", "QUALITY_CHECK", "PROMOTE", "REJECT")]
+        drift = [e for e in ev if e["action"] == "DRIFT_CHECK"]
+        promos = self.log.tail("models/promotions.jsonl", n) if (self.s.evidence_path / "models").exists() else []
+        sv = self.registry.serving()
+        return {
+            "serving": {"version": sv.version, "sha256": sv.sha256, "kind": sv.kind,
+                        "trained_through": sv.trained_through},
+            "training_in_progress": not self.training_idle(),
+            "retrain_pending": self.store.get("retrain_pending"),
+            "drift_detected": bool(self.store.get("drift_detected", False)),
+            "last_drift_check": drift[-1] if drift else None,
+            "drift_checks_total": len(drift),
+            "lifecycle_events": life[-n:],
+            "promotions": [{k: p.get(k) for k in ("version", "sha256", "trained_through", "promoted_at", "previous",
+                                                  "reason")} for p in promos],
+            "policy": {k: getattr(P, k) for k in dir(P) if k.isupper()},
+        }
 
     def tick(self) -> float:
         """One poll. Returns seconds to wait before the next poll."""
@@ -512,7 +616,8 @@ class Agent:
                 if self.evidence_deadline and time.time() > self.evidence_deadline:
                     stop.wait(10)
                     continue
-                self.flush_evidence()
+                if self.s.replay and self.client is not None:
+                    self.flush_evidence()
             except Exception as exc:  # noqa: BLE001
                 print(f"[evidence] {exc!r}", flush=True)
             stop.wait(2.0)
